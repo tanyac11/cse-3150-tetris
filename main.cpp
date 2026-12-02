@@ -68,6 +68,16 @@ int main(int argc, char **argv) {
     const std::vector<Cell> t_shape{{1, 0}, {0, 1}, {1, 1}, {2, 1}};
     //-shape
     const std::vector<Cell> _shape{{0, 1}, {1, 1}, {2, 1}, {3, 1}};
+    //L shape
+    const std::vector<Cell> Lshape{{0, 0}, {0, 1}, {0, 2}, {1, 2}};
+    //back L shape
+    const std::vector<Cell> backLshape{{1, 0}, {1, 1}, {1, 2}, {0, 2}};
+    //square shape
+    const std::vector<Cell> squareShape{{0, 0}, {1, 0}, {0, 1}, {1, 1}};
+    //z shape
+    const std::vector<Cell> z_shape{{0, 0}, {1, 0}, {1, 1}, {2, 1}};
+    //s shape
+    const std::vector<Cell> s_shape{{0, 1}, {1, 1}, {1, 0}, {2, 0}};
 
     auto DrawBoard = [&](int pieceCol, int pieceRow) {
         //clear board
@@ -80,10 +90,25 @@ int main(int argc, char **argv) {
         }
         //draw piece w/ curr pos
         for (const Cell& cell : t_shape) {
-            drawCell ( pieceCol + cell.x, pieceRow + cell.y, al_map_rgb(180, 80, 230));
+            drawCell (pieceCol + cell.x, pieceRow + cell.y, al_map_rgb(180, 80, 230));
         }
         for (const Cell& cell : _shape) {
-            drawCell ( 3 + cell.x, pieceRow + 10, al_map_rgb(180, 80, 230));
+            drawCell (pieceCol + cell.x + 2, pieceRow + cell.y + 2, al_map_rgb(130, 250, 255));
+        }
+        for (const Cell& cell : Lshape) {
+            drawCell (pieceCol + cell.x + 5, pieceRow + cell.y + 5, al_map_rgb(0, 100, 255));
+        }
+        for (const Cell& cell : backLshape) {
+            drawCell (pieceCol + cell.x + 8, pieceRow + cell.y + 2, al_map_rgb(255, 150, 0));
+        }
+        for (const Cell& cell : squareShape) {
+            drawCell (pieceCol + cell.x + 2, pieceRow + cell.y + 5, al_map_rgb(255, 230, 0));
+        }
+        for (const Cell& cell : z_shape) {
+            drawCell (pieceCol + cell.x + 5, pieceRow + cell.y + 5, al_map_rgb(255, 40, 0));
+        }
+        for (const Cell& cell : s_shape) {
+            drawCell (pieceCol + cell.x + 8, pieceRow + cell.y + 5, al_map_rgb(0, 255, 100));
         }
         //flip display
         al_flip_display();
