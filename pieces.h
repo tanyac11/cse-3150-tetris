@@ -8,6 +8,12 @@ using namespace std;
 
 class PieceGeneric {
     public:
+        map<int, vector<std::tuple<int, int>>> rotations {
+            {0, {{0, 0}, {0, 0}, {0, 0}, {0,0}}},
+            {1, {{0, 0}, {0, 0}, {0, 0}, {0,0}}},
+            {2, {{0, 0}, {0, 0}, {0, 0}, {0,0}}},
+            {3, {{0, 0}, {0, 0}, {0, 0}, {0,0}}}
+        };
         PieceGeneric();
         PieceGeneric(const PieceGeneric &rhs);
         virtual ~PieceGeneric();
@@ -19,15 +25,15 @@ class PieceGeneric {
         virtual void set_row(int new_y_val);
         virtual void set_rotation(int new_rotate);
 
-        virtual void move_right() = 0;
-        virtual void move_left() = 0;
-        virtual void move_down() = 0;
-        virtual void rotate() = 0;
-        virtual void drop() = 0;
+        virtual void move_right();
+        virtual void move_left();
+        virtual void move_down();
+        virtual void rotate();
+        virtual void drop();
     private:
         int col;
         int row;
-        int rotation;
+        int rotate_pos;
 };
 
 class t_piece : public PieceGeneric {
@@ -41,12 +47,6 @@ class t_piece : public PieceGeneric {
         t_piece();
         t_piece(int col, int row, int rotate_pos);
         t_piece(const t_piece & rhs);
-
-        virtual void move_right();
-        virtual void move_left();
-        virtual void move_down();
-        virtual void rotate();
-        virtual void drop();
     private:
         int col;
         int row;
@@ -64,12 +64,6 @@ class _piece : public PieceGeneric {
         _piece();
         _piece(int col, int row, int rotate_pos);
         _piece(const t_piece & rhs);
-
-        virtual void move_right();
-        virtual void move_left();
-        virtual void move_down();
-        virtual void rotate();
-        virtual void drop();
     private:
         int col;
         int row;
@@ -87,12 +81,6 @@ class L_piece : public PieceGeneric {
         L_piece();
         L_piece(int col, int row, int rotate);
         L_piece(const t_piece & rhs);
-
-        virtual void move_right();
-        virtual void move_left();
-        virtual void move_down();
-        virtual void rotate();
-        virtual void drop();
     private:
         int col;
         int row;
@@ -110,12 +98,6 @@ class back_L_piece : public PieceGeneric {
         back_L_piece();
         back_L_piece(int col, int row, int rotate_pos);
         back_L_piece(const t_piece & rhs);
-
-        virtual void move_right();
-        virtual void move_left();
-        virtual void move_down();
-        virtual void rotate();
-        virtual void drop();
     private:
         int col;
         int row;
@@ -124,15 +106,10 @@ class back_L_piece : public PieceGeneric {
 
 class square_piece : public PieceGeneric {
     public:
+        vector<std::tuple<int, int>> rotations {{0, 0}, {1, 0}, {0, 1}, {1, 1}};
         square_piece();
         square_piece(int col, int row, int rotate_pos);
         square_piece(const t_piece & rhs);
-
-        virtual void move_right();
-        virtual void move_left();
-        virtual void move_down();
-        virtual void rotate();
-        virtual void drop();
     private:
         int col;
         int row;
@@ -148,12 +125,6 @@ class z_piece : public PieceGeneric {
         z_piece();
         z_piece(int col, int row, int rotate_pos);
         z_piece(const t_piece & rhs);
-
-        virtual void move_right();
-        virtual void move_left();
-        virtual void move_down();
-        virtual void rotate();
-        virtual void drop();
     private:
         int col;
         int row;
@@ -169,12 +140,6 @@ class s_piece : public PieceGeneric {
         s_piece();
         s_piece(int col, int row, int rotate_pos);
         s_piece(const t_piece & rhs);
-
-        virtual void move_right();
-        virtual void move_left();
-        virtual void move_down();
-        virtual void rotate();
-        virtual void drop();
     private:
         int col;
         int row;
