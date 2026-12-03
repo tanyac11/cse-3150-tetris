@@ -3,15 +3,51 @@
 #include <allegro5/allegro.h>
 #include <allegro5/allegro_primitives.h>
 #include <vector>
+#include <tuple>
+#include <memory>
 #include <iostream>
+#include <random>
+#include "pieces.h"
+#include "pieces.cpp"
 using namespace std;
 
-struct Cell {
-    int x;
-    int y;
-};
+//initialize the random number engine
+random_device rd;
+mt19937 gen(rd());
+//define the range
+uniform_int_distribution<int> dist(1, 7);
+
+std::unique_ptr<PieceGeneric> generate_rand_shape() {
+    int rand_shape = dist(gen);
+    std::unique_ptr<PieceGeneric> curr_piece;
+    switch(rand_shape) {
+        case 1: 
+            curr_piece = std::make_unique<t_piece>();
+            break;
+        case 2:
+            curr_piece = std::make_unique<_piece>();
+            break;
+        case 3:
+            curr_piece = std::make_unique<L_piece>();
+            break;
+        case 4:
+            curr_piece = std::make_unique<back_L_piece>();
+            break;
+        case 5:
+            curr_piece = std::make_unique<square_piece>();
+            break;
+        case 6:
+            curr_piece = std::make_unique<z_piece>();
+            break;
+        case 7:
+            curr_piece = std::make_unique<s_piece>();
+            break;
+    }
+    return curr_piece;
+}
 
 int main(int argc, char **argv) {
+
     //initializes allegro
     if (!al_init()) {
         std::cerr << "Failed to initialize Allegro.\n";
@@ -64,22 +100,23 @@ int main(int argc, char **argv) {
         al_draw_filled_rectangle(x + 1, y + 1, x + cellsz - 1, y + cellsz - 1, color);
     };
 
-    //t shape
-    const std::vector<Cell> t_shape{{1, 0}, {0, 1}, {1, 1}, {2, 1}};
-    //-shape
-    const std::vector<Cell> _shape{{0, 1}, {1, 1}, {2, 1}, {3, 1}};
-    //L shape
-    const std::vector<Cell> Lshape{{0, 0}, {0, 1}, {0, 2}, {1, 2}};
-    //back L shape
-    const std::vector<Cell> backLshape{{1, 0}, {1, 1}, {1, 2}, {0, 2}};
-    //square shape
-    const std::vector<Cell> squareShape{{0, 0}, {1, 0}, {0, 1}, {1, 1}};
-    //z shape
-    const std::vector<Cell> z_shape{{0, 0}, {1, 0}, {1, 1}, {2, 1}};
-    //s shape
-    const std::vector<Cell> s_shape{{0, 1}, {1, 1}, {1, 0}, {2, 0}};
+    auto curr_piece = generate_rand_shape();
+    // //t shape = 1
+    // const std::vector<Cell> t_shape{{1, 0}, {0, 1}, {1, 1}, {2, 1}};
+    // //-shape = 2
+    // const std::vector<Cell> _shape{{0, 1}, {1, 1}, {2, 1}, {3, 1}};
+    // //L shape = 3
+    // const std::vector<Cell> Lshape{{0, 0}, {0, 1}, {0, 2}, {1, 2}};
+    // //back L shape = 4
+    // const std::vector<Cell> backLshape{{1, 0}, {1, 1}, {1, 2}, {0, 2}};
+    // //square shape = 5
+    // const std::vector<Cell> squareShape{{0, 0}, {1, 0}, {0, 1}, {1, 1}};
+    // //z shape = 6
+    // const std::vector<Cell> z_shape{{0, 0}, {1, 0}, {1, 1}, {2, 1}};
+    // //s shape = 7
+    // const std::vector<Cell> s_shape{{0, 1}, {1, 1}, {1, 0}, {2, 0}};
 
-    auto DrawBoard = [&](int pieceCol, int pieceRow) {
+    auto DrawBoard = [&](const std::unique_ptr<PieceGeneric>& p) {
         //clear board
         al_clear_to_color(al_map_rgb(12, 12, 18));
         //draw empty board
@@ -88,36 +125,16 @@ int main(int argc, char **argv) {
                 drawCell(c, r, al_map_rgb(35, 35, 45));
             }
         }
-        //draw piece w/ curr pos
-        for (const Cell& cell : t_shape) {
-            drawCell (pieceCol + cell.x, pieceRow + cell.y, al_map_rgb(180, 80, 230));
+
+        for (tuple<int, int> cell : p->rotations[p->get_rotation()]) {
+            drawCell (p->get_col() + get<0>(cell), p->get_row() + get<1>(cell), p->get_color());
         }
-        for (const Cell& cell : _shape) {
-            drawCell (pieceCol + cell.x + 2, pieceRow + cell.y + 2, al_map_rgb(130, 250, 255));
-        }
-        for (const Cell& cell : Lshape) {
-            drawCell (pieceCol + cell.x + 5, pieceRow + cell.y + 5, al_map_rgb(0, 100, 255));
-        }
-        for (const Cell& cell : backLshape) {
-            drawCell (pieceCol + cell.x + 8, pieceRow + cell.y + 2, al_map_rgb(255, 150, 0));
-        }
-        for (const Cell& cell : squareShape) {
-            drawCell (pieceCol + cell.x + 2, pieceRow + cell.y + 5, al_map_rgb(255, 230, 0));
-        }
-        for (const Cell& cell : z_shape) {
-            drawCell (pieceCol + cell.x + 5, pieceRow + cell.y + 5, al_map_rgb(255, 40, 0));
-        }
-        for (const Cell& cell : s_shape) {
-            drawCell (pieceCol + cell.x + 8, pieceRow + cell.y + 5, al_map_rgb(0, 255, 100));
-        }
+
         //flip display
         al_flip_display();
     };
 
-    int pieceCol = 3;
-    int pieceRow = 2;
-
-    DrawBoard(pieceCol, pieceRow);
+    DrawBoard(curr_piece);
 
     //Keeps the window open until user closes it
     bool running = true;
@@ -133,41 +150,19 @@ int main(int argc, char **argv) {
 
         else if (event.type == ALLEGRO_EVENT_KEY_DOWN) {
             if (event.keyboard.keycode == ALLEGRO_KEY_RIGHT) {
-                pieceCol += 1;
-                int new_col = pieceCol;
-                if (new_col < 0 || new_col > 9) {
-                    //reject move
-                    pieceCol -= 1;
-                }
-                // if (all cells fit) {
-                    //move right
-                    DrawBoard(pieceCol, pieceRow);
-                //}
+                curr_piece->move_right();
             } else if (event.keyboard.keycode == ALLEGRO_KEY_LEFT) {
-                pieceCol -= 1;
-                int new_col = pieceCol;
-                if (new_col < 0 || new_col > 9) {
-                    //reject move
-                    pieceCol += 1;
-                }
-                // if (all cells fit) {
-                    //move right
-                    DrawBoard(pieceCol, pieceRow);
-                //}
+                curr_piece->move_left();
             } else if (event.keyboard.keycode == ALLEGRO_KEY_DOWN) {
-                pieceRow += 1;
-                int new_row = pieceRow;
-                if (new_row < 0 || new_row > 19) {
-                    //reject move
-                    pieceRow -= 1;
-                }
-                // if (all cells fit) {
-                    //move right
-                    DrawBoard(pieceCol, pieceRow);
-                //}
+                curr_piece->move_down();
+            } else if (event.keyboard.keycode == ALLEGRO_KEY_UP) {
+                curr_piece->rotate();
+            } else if (event.keyboard.keycode == ALLEGRO_KEY_SPACE) {
+                curr_piece->drop();
+                //curr_piece = generate_rand_shape();
             }
-
         }
+        DrawBoard(curr_piece);//redraw
 
     }
 
