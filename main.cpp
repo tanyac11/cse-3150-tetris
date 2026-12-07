@@ -122,7 +122,11 @@ int main(int argc, char **argv) {
         //draw empty board
         for (int r = 0; r < rows; r++) {
             for (int c = 0; c < cols; c++) {
-                drawCell(c, r, al_map_rgb(35, 35, 45));
+                if (cell_tracker[r][c] == 1) {
+                    drawCell(c, r, al_map_rgb(140, 140, 150));
+                } else {
+                    drawCell(c, r, al_map_rgb(35, 35, 45));
+                }
             }
         }
 
@@ -159,7 +163,8 @@ int main(int argc, char **argv) {
                 curr_piece->rotate();
             } else if (event.keyboard.keycode == ALLEGRO_KEY_SPACE) {
                 curr_piece->drop();
-                //curr_piece = generate_rand_shape();
+                curr_piece->lock();
+                curr_piece = generate_rand_shape();
             }
         }
         DrawBoard(curr_piece);//redraw

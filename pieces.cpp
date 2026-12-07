@@ -130,8 +130,17 @@ void PieceGeneric::drop() {
     //     }
     // }
     set_row(drop_row);
-    for (auto k : rotations[rotate_pos]) {
-        cell_tracker[get_row() + get<1>(k)][get<0>(k) + get_col()] = 1;
+    // for (auto k : rotations[rotate_pos]) {
+    //     cell_tracker[get_row() + get<1>(k)][get<0>(k) + get_col()] = 1;
+    // }
+}
+
+void PieceGeneric::lock() {
+    for (const auto& cell : rotations.at(get_rotation())) {
+        int boardCol = get_col() + get<0>(cell);
+        int boardRow = get_row() + get<1>(cell);
+
+        cell_tracker[boardRow][boardCol] = 1;
     }
 }
 
