@@ -84,6 +84,9 @@ int main(int argc, char **argv) {
 
     al_register_event_source(queue, al_get_display_event_source(display));
     al_register_event_source(queue, al_get_keyboard_event_source());
+
+
+    
     //Creates timer for the blocks to free fall
     ALLEGRO_TIMER * timer = al_create_timer(0.5);
     if(!timer){
