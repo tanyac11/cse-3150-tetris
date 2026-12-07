@@ -164,6 +164,7 @@ int main(int argc, char **argv) {
             } else if (event.keyboard.keycode == ALLEGRO_KEY_SPACE) {
                 curr_piece->drop();
                 curr_piece->lock();
+                int linesCleared = line_clears();
                 curr_piece = generate_rand_shape();
             }
         }

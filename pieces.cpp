@@ -235,3 +235,31 @@ s_piece::s_piece() {
     set_rotation(0);
     set_color(al_map_rgb(0, 255, 40));
 }
+
+int line_clears() {
+    int cleared = 0;
+    int row =19;
+
+    while (row >= 0) {
+        bool full = true;
+
+        for (int col = 0; col < 10; col++) {
+            if (cell_tracker[row][col] == 0) {
+                full = false;
+                break;
+            }
+        }
+
+        if (full) {
+            for (int r = row; r > 0; r--) {
+                cell_tracker[r] = cell_tracker[r - 1];
+            }
+
+            cell_tracker[0] = std::vector<int>(10, 0);
+            cleared += 1;
+        } else {
+            row -= 1;
+        }
+    }
+    return cleared;
+}

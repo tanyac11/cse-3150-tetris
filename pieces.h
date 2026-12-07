@@ -77,4 +77,6 @@ class s_piece : public PieceGeneric {
         s_piece();
 };
 
+int Line_clears();
+
 #endif
