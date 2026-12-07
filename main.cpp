@@ -55,7 +55,7 @@ int main(int argc, char **argv) {
     }
 
     if (!al_install_keyboard()) {
-        stdd:cerr << "Failed to initialize keyboard. \n";
+        stdd::cerr << "Failed to initialize keyboard. \n";
         return 1;
     }
 
@@ -84,7 +84,17 @@ int main(int argc, char **argv) {
 
     al_register_event_source(queue, al_get_display_event_source(display));
     al_register_event_source(queue, al_get_keyboard_event_source());
-
+    //Creates timer for the blocks to free fall
+    ALLEGRO_TIMER * timer = al_create_timer(0.5);
+    if(!timer){
+        std::cerr <<"Failed to create a timer.\n";
+        al_destroy_event_quene(quene);
+        al_destroy_event_quene(display);
+        return 1;
+    }
+    al_register_event_source(queue, al_get_timer_event_source(timer));
+    al_regist_event_timer(timer);
+    
     constexpr int cols = 10;
     constexpr int rows = 20;
     constexpr int cellsz = 40;
@@ -175,6 +185,9 @@ int main(int argc, char **argv) {
     // Cleans up
     al_destroy_event_queue(queue);
     al_destroy_display(display);
-
+    al_destory_timer(timer);
+    al_destory_event_quene(queue);
+    al_destroy_display(display);
+    
     return 0;
 }
