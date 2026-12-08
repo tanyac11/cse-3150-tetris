@@ -58,7 +58,7 @@ void PieceGeneric::set_color(ALLEGRO_COLOR newColor) {
     color = newColor;
 }
 
-bool::PieceGeneric::piece_fits(int newCol, int newRow, int newRot) const {
+bool PieceGeneric::piece_fits(int newCol, int newRow, int newRot) const {
     for (auto i : rotations.at(newRot)) {
         int cell_col = newCol + get<0>(i);
         int cell_row = newRow + get<1>(i);
@@ -113,6 +113,23 @@ void PieceGeneric::rotate() {
     //     active_tracker[get_row() + get<1>(j)][get<0>(j) + get_col()] = 1;
     // }
 }
+
+//finds where the current piece will land
+int PieceGeneric::get_drop_row() const {
+    int drop_row = get_row();
+
+    while (piece_fits(get_col(), drop_row + 1, get_rotation()))
+    {
+        drop_row++;
+    }
+    
+    return drop_row;
+}
+
+//checks if a new piece has room to spawn
+bool PieceGeneric::can_spawn() const {
+    return piece_fits(get_col(), get_row(), get_rotation());
+}
 void PieceGeneric::drop() {
     int drop_row = get_row();
     while(piece_fits(get_col(), drop_row + 1, get_rotation())) {
@@ -155,7 +172,7 @@ t_piece::t_piece() {
     set_col(4);
     set_row(0);
     set_rotation(0);
-    set_color(al_map_rgb(180, 80, 230));
+    set_color(al_map_rgb(210, 180, 244));
 }
 //_shape
 _piece::_piece() {
@@ -168,7 +185,7 @@ _piece::_piece() {
     set_col(4);
     set_row(0);
     set_rotation(0);
-    set_color(al_map_rgb(0, 255, 255));
+    set_color(al_map_rgb(168, 220, 231));
 }
 //L shape
 L_piece::L_piece() {
@@ -181,7 +198,7 @@ L_piece::L_piece() {
     set_col(4);
     set_row(0);
     set_rotation(0);
-    set_color(al_map_rgb(255, 190, 230));
+    set_color(al_map_rgb(244, 184, 210));
 }
 //back L shape
 back_L_piece::back_L_piece() {
@@ -194,7 +211,7 @@ back_L_piece::back_L_piece() {
     set_col(4);
     set_row(0);
     set_rotation(0);
-    set_color(al_map_rgb(0, 80, 255));
+    set_color(al_map_rgb(168, 186, 244));
 }
 //square shape
 square_piece::square_piece() {
@@ -207,7 +224,7 @@ square_piece::square_piece() {
     set_col(4);
     set_row(0);
     set_rotation(0);
-    set_color(al_map_rgb(255, 240, 0));
+    set_color(al_map_rgb(248, 223, 160));
 }
 //z shape
 z_piece::z_piece() {
@@ -220,7 +237,7 @@ z_piece::z_piece() {
     set_col(4);
     set_row(0);
     set_rotation(0);
-    set_color(al_map_rgb(255, 0, 0));
+    set_color(al_map_rgb(244, 166, 166));
 }
 //s shape
 s_piece::s_piece() {
@@ -233,7 +250,7 @@ s_piece::s_piece() {
     set_col(4);
     set_row(0);
     set_rotation(0);
-    set_color(al_map_rgb(0, 255, 40));
+    set_color(al_map_rgb(182, 228, 189));
 }
 
 int line_clears() {

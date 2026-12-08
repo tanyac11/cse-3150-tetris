@@ -35,6 +35,11 @@ class PieceGeneric {
         virtual void rotate();
         virtual void drop();
         virtual void lock();
+
+        //functions for piece projection and game over
+        int get_drop_row() const;
+        bool can_spawn() const;
+        
     private:
         int col;
         int row;
@@ -77,6 +82,6 @@ class s_piece : public PieceGeneric {
         s_piece();
 };
 
-int Line_clears();
+int line_clears();
 
 #endif
