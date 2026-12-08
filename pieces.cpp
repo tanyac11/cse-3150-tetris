@@ -103,6 +103,9 @@ void PieceGeneric::move_down() {
     //     active_tracker[new_row + get<1>(j)][get<0>(j) + get_col()] = 1;
     // }
 }
+void PieceGeneric::can_move_down() const{
+    return piece_fits(get_col(), get_row + 1, get_rotation());
+}
 void PieceGeneric::rotate() {
     int new_rot = (get_rotation() + 1) % 4;
     //if pieces fit rotated then rotate
