@@ -104,7 +104,7 @@ void PieceGeneric::move_down() {
     // }
 }
 bool PieceGeneric::can_move_down() const{
-    return piece_fits(get_col(), get_row + 1, get_rotation());
+    return piece_fits(get_col(), get_row() + 1, get_rotation());
 }
 void PieceGeneric::rotate() {
     int new_rot = (get_rotation() + 1) % 4;
