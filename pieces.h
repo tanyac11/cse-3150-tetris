@@ -35,6 +35,7 @@ class PieceGeneric {
         virtual void rotate();
         virtual void drop();
         virtual void lock();
+        bool can_move_down() const;
     private:
         int col;
         int row;
