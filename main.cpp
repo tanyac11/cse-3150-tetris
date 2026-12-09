@@ -96,6 +96,17 @@ int main(int argc, char **argv) {
         al_destroy_display(display);
         return 1;
     }
+    
+    //Free fall timer
+    ALLERGO_TIMER* fallTimer = al_create_timer(0.5);
+    if(!fallTimer){
+        al_destroy_font(font);
+        al_destroy_event_queue(queue);
+        al_destroy_display(display);
+        return 1;
+    }
+    al_register_event_source(queue, al_get+timer_event_source(fallTimer));
+    al_start_timer(fallTimer);
 
     constexpr int cols = 10;
     constexpr int rows = 20;
@@ -318,6 +329,10 @@ if (gameOver) {
     al_destroy_font(font);
     al_destroy_event_queue(queue);
     al_destroy_display(display);
-
+    
+    al_destroy_timer(FallTimer);    
+    al_destroy_font(font);
+    al_destroy_event_queue(queue);
+    al_destroy_display(diplay);
     return 0;
 }
