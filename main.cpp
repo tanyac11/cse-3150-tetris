@@ -68,12 +68,12 @@ int main(int argc, char **argv) {
     //initializes the font addon
     al_init_font_addon();
     //creates the game window
-    ALLEGRO_DISPLAY* display = al_create_display(1200,1600);
+    ALLEGRO_DISPLAY* display = al_create_display(1200,1600); 
 
     if (!display) {
         std::cerr << "Failed to create a window.\n";
         return 1;
-    }
+    } 
 
     al_set_window_title(display, "CSE 3150 Tetris");
 
@@ -88,6 +88,7 @@ int main(int argc, char **argv) {
     al_register_event_source(queue, al_get_display_event_source(display));
     al_register_event_source(queue, al_get_keyboard_event_source());
 
+
     //creates the font for displaying the score
     ALLEGRO_FONT* font = al_create_builtin_font();
 
@@ -97,7 +98,11 @@ int main(int argc, char **argv) {
         return 1;
     }
     
-   //Free fall timer
+  //Free fall timer + (speed up as the game progresses)
+    
+    constexpr double baseFallIneteral = 0.5; //base fallrate
+    constexpr double fallRateIncrease = 0.08; 
+
     ALLEGRO_TIMER* fallTimer = al_create_timer(0.5);
     if(!fallTimer){
         al_destroy_font(font);
@@ -108,6 +113,7 @@ int main(int argc, char **argv) {
     al_register_event_source(queue, al_get_display_event_source(display));
     al_register_event_source(queue, al_get_keyboard_event_source());
     al_register_event_source(queue, al_get_timer_event_source(fallTimer));
+    al_start_timer(fallTimer);
 
     constexpr int cols = 10;
     constexpr int rows = 20;
@@ -131,9 +137,19 @@ int main(int argc, char **argv) {
     //keeps track of whether the game has ended
     bool gameOver = false;
 
+    auto update_fall_speed = [&](){
+        int speed_increase = score / 1000;
+        double new_interval = baseFallIneteral - speed_increase * fallRateIncrease;
+        if(new_interval < 0.1){
+            new_interval = 0.1;
+        }
+        al_set_timer_speed(fallTimer, new_interval);
+    };
+
     auto lock_piece = [&](){
         curr_piece->lock();
         score += line_clears() * 100;
+        update_fall_speed();
         curr_piece = generate_rand_shape();
 
         if(!curr_piece->can_spawn()){
@@ -286,7 +302,6 @@ if (gameOver) {
     };
 
     DrawBoard(curr_piece);
-    al_start_timer(fallTimer);
 
     //Keeps the window open until user closes it
     bool running = true;
@@ -347,8 +362,8 @@ if (gameOver) {
     // Cleans up
     al_destroy_font(font);
     al_destroy_event_queue(queue);
-    al_destroy_display(display);    
+    al_destroy_display(display);
     al_destroy_timer(fallTimer);    
-
     return 0;
 }
+
