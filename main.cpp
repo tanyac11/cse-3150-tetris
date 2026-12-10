@@ -130,6 +130,16 @@ int main(int argc, char **argv) {
     
     //keeps track of whether the game has ended
     bool gameOver = false;
+
+    auto lock_piece = [&](){
+        curr_piece->lock();
+        score += line_clears() * 100;
+        curr_piece = generate_rand_shape();
+
+        if(!curr_piece->can_spawn()){
+            gameOver = true;
+        }
+    };
     // //t shape = 1
     // const std::vector<Cell> t_shape{{1, 0}, {0, 1}, {1, 1}, {2, 1}};
     // //-shape = 2
@@ -288,7 +298,14 @@ if (gameOver) {
         if (event.type == ALLEGRO_EVENT_DISPLAY_CLOSE) {
             running = false;
         }
-
+        else if (event.type == ALLEGRO_EVENT_TIMER && event.timer.source == fallTimer && !gameOver){
+            if(curr_piece->can_move_down()){
+                curr_piece ->move_down();
+            } 
+            else{
+                lock_piece();
+            }
+        }
         else if (event.type == ALLEGRO_EVENT_KEY_DOWN &&
          (!gameOver || event.keyboard.keycode == ALLEGRO_KEY_R)) {
             if (event.keyboard.keycode == ALLEGRO_KEY_RIGHT) {
