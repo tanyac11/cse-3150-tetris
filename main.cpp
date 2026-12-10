@@ -100,7 +100,7 @@ int main(int argc, char **argv) {
     
   //Free fall timer + (speed up as the game progresses)
     
-    constexpr double baseFallIneteral = 0.5; //base fallrate
+    constexpr double baseFallInterval = 0.5; //base fallrate
     constexpr double fallRateIncrease = 0.08; 
 
     ALLEGRO_TIMER* fallTimer = al_create_timer(0.5);
@@ -135,20 +135,30 @@ int main(int argc, char **argv) {
     int score = 0;
     
     //keeps track of whether the game has ended
-    bool gameOver = false;
+    bool gameOver = false;auto calc_line_score = [](int lines) -> int {
+        switch (lines) {
+            case 1:  return 100;
+            case 2:  return 300;
+            case 3:  return 500;
+            case 4:  return 800;
+            default: return lines * 100;
+        }
+    };
+
 
     auto update_fall_speed = [&](){
         int speed_increase = score / 1000;
-        double new_interval = baseFallIneteral - speed_increase * fallRateIncrease;
+        double new_interval = baseFallInterval - speed_increase * fallRateIncrease;
         if(new_interval < 0.1){
             new_interval = 0.1;
         }
         al_set_timer_speed(fallTimer, new_interval);
     };
 
-    auto lock_piece = [&](){
+   auto lock_piece = [&](){
         curr_piece->lock();
-        score += line_clears() * 100;
+        int linesCleared = line_clears();
+        score += calc_line_score(linesCleared);
         update_fall_speed();
         curr_piece = generate_rand_shape();
 
@@ -333,19 +343,10 @@ if (gameOver) {
             } else if (event.keyboard.keycode == ALLEGRO_KEY_UP) {
                 curr_piece->rotate();
             } else if (event.keyboard.keycode == ALLEGRO_KEY_SPACE) {
+                int dropDist = curr_piece->get_drop_row() - curr_piece->get_row();
                 curr_piece->drop();
-                curr_piece->lock();
-                int linesCleared = line_clears();
-
-                //adds points for each cleared row
-                score += linesCleared * 100;
-
-                curr_piece = generate_rand_shape();
-
-                //ends the game if a new piece cannot spawn
-                if (!curr_piece->can_spawn()) {
-                    gameOver = true;
-                }
+                score += dropDist * 2;
+                lock_piece();
             }
         else if (event.keyboard.keycode == ALLEGRO_KEY_R) {
             //clears the board and resets the score
@@ -366,4 +367,3 @@ if (gameOver) {
     al_destroy_timer(fallTimer);    
     return 0;
 }
-
