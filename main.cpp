@@ -286,6 +286,7 @@ if (gameOver) {
     };
 
     DrawBoard(curr_piece);
+    al_start_timer(fallTimer);
 
     //Keeps the window open until user closes it
     bool running = true;
