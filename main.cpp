@@ -347,7 +347,7 @@ if (gameOver) {
     al_destroy_font(font);
     al_destroy_event_queue(queue);
     al_destroy_display(display);    
-    al_destroy_timer(FallTimer);    
+    al_destroy_timer(fallTimer);    
 
     return 0;
 }
